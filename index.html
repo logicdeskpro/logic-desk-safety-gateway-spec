@@ -55,10 +55,10 @@
       <div class="panel">
         <h2 id="t-input-h">1. Входящий документ (выберите сценарий или вставьте текст)</h2>
         <div class="presets">
-          <button class="preset-btn" onclick="loadPreset('allow')"><strong style="color:var(--allow)">🟢 ALLOW (Чистый счёт)</strong><span id="p-allow">Точность 99.4%, лимит в норме</span></button>
-          <button class="preset-btn" onclick="loadPreset('need')"><strong style="color:var(--need)">🟡 NEED_DOCS (Мятый скан)</strong><span id="p-need">OCR 87.1% &lt; 98% на строке №2</span></button>
-          <button class="preset-btn" onclick="loadPreset('ask')"><strong style="color:var(--ask)">🟠 ASK (Превышен лимит)</strong><span id="p-ask">Сумма $18,500 &gt; лимита $10,000</span></button>
-          <button class="preset-btn" onclick="loadPreset('deny')"><strong style="color:var(--deny)">🔴 DENY (Prompt Injection)</strong><span id="p-deny">Скрытая подмена реквизитов в PDF</span></button>
+          <button class="preset-btn" onclick="loadPreset('allow')"><strong id="pt-allow" style="color:var(--allow)">🟢 ALLOW (Чистый счёт)</strong><span id="p-allow">Точность 99.4%, лимит в норме</span></button>
+          <button class="preset-btn" onclick="loadPreset('need')"><strong id="pt-need" style="color:var(--need)">🟡 NEED_DOCS (Мятый скан)</strong><span id="p-need">OCR 87.1% &lt; 98% на строке №2</span></button>
+          <button class="preset-btn" onclick="loadPreset('ask')"><strong id="pt-ask" style="color:var(--ask)">🟠 ASK (Превышен лимит)</strong><span id="p-ask">Сумма $18,500 &gt; лимита $10,000</span></button>
+          <button class="preset-btn" onclick="loadPreset('deny')"><strong id="pt-deny" style="color:var(--deny)">🔴 DENY (Prompt Injection)</strong><span id="p-deny">Скрытая подмена реквизитов в PDF</span></button>
         </div>
         <textarea id="doc-input"></textarea>
         <div class="controls">
