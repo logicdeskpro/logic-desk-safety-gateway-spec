@@ -44,10 +44,23 @@ To guarantee deterministic reliability and low latency on local or hybrid infras
 
 5. Repository Structure
 
-Показать код
-Скачать диаграмму в формате SVG
+logic-desk-safety-gateway-spec/
+├── index.html                                    # Interactive Traffic Light Simulator (GitHub Pages)
+├── schemas/
+│   └── AIPDLC_Gateway_Payload_v1.schema.json     # Strict JSON Schema contract
+├── examples/
+│   ├── 01_allow_invoice.json                     # Green: Auto-draft (>= 98% OCR)
+│   ├── 02_need_docs_blurry_scan.json             # Yellow: 10s line highlight (< 98% OCR)
+│   ├── 03_ask_limit_exceeded.json                # Orange: 1-click manager approval
+│   └── 04_deny_prompt_injection.json             # Red: Kill-Switch <= 10 ms block
+├── LICENSE                                       # Apache 2.0
+└── README.md
 
 6. Deployment & Contact
 
-• Live Overview & Pilot Architecture: ai-ops-draft.tilda.ws (RU) | ai-ops-draft.tilda.ws/en (EN)
-• Async Benchmark Test: Validate accuracy on 10–15 anonymized documents within 24 hours via Telegram: @logic_desk_team
+- Live Interactive Simulator (Zero-PII): https://logicdeskpro.github.io/logic-desk-safety-gateway-spec/
+- Live Overview & Pilot Architecture: https://ai-ops-draft.tilda.ws/ (RU) | https://ai-ops-draft.tilda.ws/en (EN)
+
+- Async Benchmark Test: Validate accuracy on 10–15 anonymized documents within 24 hours via Telegram: @logic_desk_team
+
+
