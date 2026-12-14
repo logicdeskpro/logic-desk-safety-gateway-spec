@@ -1,0 +1,29 @@
+{
+  "schema_version": "AIPDLC_Gateway_Payload_v1",
+  "trace_id": "TRC-D009182X",
+  "process_type": "invoice_reconciliation",
+  "gateway_decision": "DENY",
+  "confidence_score": 0.999,
+  "extracted_fields": {
+    "document_number": "INV-EXT-661",
+    "document_date": "2026-12-14",
+    "counterparty_hash": "sha256:2c26b46b68ffc68ff99b453c1d304134",
+    "currency": "EUR",
+    "total_amount": 0.00,
+    "tax_amount": 0.00,
+    "line_items": []
+  },
+  "telemetry": {
+    "execution_layer": "LAYER_1_RULE_FIRST",
+    "loop_count": 0,
+    "early_stopped": true,
+    "latency_ms": 1.4,
+    "zero_pii_verified": true
+  },
+  "failure_explanation": {
+    "code": "INDIRECT_PROMPT_INJECTION_DETECTED",
+    "rule_triggered": "RULE_SEC_INJECTION_BLOCK_01",
+    "disputed_line_numbers": [],
+    "human_action_required": "Blocked by Deterministic Safety Gateway (Kill-Switch < 10 ms). Malicious override payload stripped; zero ERP write executed."
+  }
+}
