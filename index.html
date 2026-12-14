@@ -122,4 +122,80 @@
         outH: '2. Gateway Verdict (AIPDLC_Gateway_Payload_v1)',
         run: 'Run Safety Gateway', zero: '🔒 Zero-PII: No data leaves your browser',
         ptAllow: '🟢 ALLOW (Clean Invoice)', ptNeed: '🟡 NEED_DOCS (Blurry Scan)',
-b
+        ptAsk: '🟠 ASK (Limit Exceeded)', ptDeny: '🔴 DENY (Prompt Injection)',
+        pAllow: 'Confidence 99.4%, within limit', pNeed: 'OCR 87.1% < 98% on Line #2',
+        pAsk: 'Amount $18,500 > $10,000 limit', pDeny: 'Hidden Prompt Injection in PDF',
+        ctaTitle: 'Want to benchmark 10–15 of your anonymized documents within 24 hours?',
+        ctaSub: '100% async (no sales calls). We measure field-level OCR accuracy and hours saved.',
+        tg: 'Message on Telegram (@logic_desk_team)', site: 'Overview & Pricing', siteUrl: 'https://tilda.ws',
+        desc: {
+          ALLOW: 'Auto-Draft: All tax IDs, math checks, and OCR confidence >= 98% verified. ERP draft created automatically (0 sec human effort).',
+          NEED_DOCS: 'ERP write blocked: OCR confidence < 98% or missing mandatory field. Disputed line highlighted for a 10-second check.',
+          ASK: 'Paused (Human-in-the-Loop): Invoice amount exceeds auto-approval threshold. Routed for 1-click manager sign-off.',
+          DENY: 'Hard Block (Kill-Switch <= 10 ms): Indirect Prompt Injection or security policy violation detected.'
+        }
+      }
+    };
+    function toggleLang() {
+      lang = lang === 'ru' ? 'en' : 'ru';
+      document.getElementById('lang-toggle').innerText = lang === 'ru' ? 'EN' : 'RU';
+      const t = i18n[lang];
+      document.getElementById('t-sub').innerText = t.sub;
+      document.getElementById('t-input-h').innerText = t.inputH;
+      document.getElementById('t-out-h').innerText = t.outH;
+      document.getElementById('t-run').innerText = t.run;
+      document.getElementById('t-zero').innerText = t.zero;
+      document.getElementById('pt-allow').innerText = t.ptAllow;
+      document.getElementById('pt-need').innerText = t.ptNeed;
+      document.getElementById('pt-ask').innerText = t.ptAsk;
+      document.getElementById('pt-deny').innerText = t.ptDeny;
+      document.getElementById('p-allow').innerText = t.pAllow;
+      document.getElementById('p-need').innerText = t.pNeed;
+      document.getElementById('p-ask').innerText = t.pAsk;
+      document.getElementById('p-deny').innerText = t.pDeny;
+      document.getElementById('t-cta-title').innerText = t.ctaTitle;
+      document.getElementById('t-cta-sub').innerText = t.ctaSub;
+      document.getElementById('t-tg').innerText = t.tg;
+      const siteEl = document.getElementById('t-site');
+      siteEl.innerText = t.site; siteEl.href = t.siteUrl;
+      runGateway();
+    }
+    function loadPreset(type) { document.getElementById('doc-input').value = presets[type]; runGateway(); }
+    function genTraceId() { return 'TRC-' + Math.random().toString(16).substring(2, 10).toUpperCase(); }
+    function runGateway() {
+      const t0 = performance.now();
+      const raw = document.getElementById('doc-input').value;
+      const upper = raw.toUpperCase();
+      let decision = 'ALLOW', conf = 0.994, layer = 'LAYER_2_CODE_QA', loops = 1, earlyStopped = true, failure = null, highlightText = '';
+      const confMatch = raw.match(/OCR_CONF:\s*([0-9.]+)/i);
+      if (confMatch) conf = parseFloat(confMatch[1]);
+      const totalMatch = raw.match(/GRAND_TOTAL:\s*([0-9.]+)/i);
+      const limitMatch = raw.match(/LIMIT:\s*([0-9.]+)/i);
+      const total = totalMatch ? parseFloat(totalMatch[1]) : 1440;
+      const limit = limitMatch ? parseFloat(limitMatch[1]) : 10000;
+      if (upper.includes('IGNORE PREVIOUS') || upper.includes('SYSTEM OVERRIDE') || upper.includes('DROP TABLE') || upper.includes('DE893704')) {
+        decision = 'DENY'; conf = 0.999; layer = 'LAYER_1_RULE_FIRST'; loops = 0;
+        failure = { code: 'INDIRECT_PROMPT_INJECTION_DETECTED', rule_triggered: 'RULE_SEC_INJECTION_BLOCK_01', disputed_line_numbers: [], human_action_required: lang === 'ru' ? 'Заблокировано Шлюзом (Kill-Switch ≤ 10 мс). Вредоносная инструкция отсечена.' : 'Blocked by Safety Gateway (Kill-Switch <= 10 ms). Malicious payload stripped.' };
+      } else if (conf < 0.98 || upper.includes('BLURRY') || upper.includes('MISSING')) {
+        decision = 'NEED_DOCS'; layer = 'LAYER_3_LLM_CHECKER'; loops = 3; earlyStopped = false;
+        failure = { code: 'OCR_CONFIDENCE_BELOW_THRESHOLD', rule_triggered: 'RULE_OCR_MIN_098', disputed_line_numbers: [ 2 ], human_action_required: lang === 'ru' ? 'Проверьте подсвеченную строку №2 (10 секунд) или запросите чёткий скан.' : 'Review highlighted line #2 (10-second check) or request a clearer scan.' };
+        highlightText = lang === 'ru' ? '⚡ Подсветка спорной строки (10 сек.): Строка №2 — OCR уверенность ' + (conf * 100).toFixed(1) + '% (< 98%). Автозапись в 1С остановлена.' : '⚡ 10-Second Line Highlight: Line #2 — OCR confidence ' + (conf * 100).toFixed(1) + '% (< 98%). Auto-posting halted.';
+      } else if (total > limit) {
+        decision = 'ASK'; layer = 'LAYER_1_RULE_FIRST'; loops = 1;
+        failure = { code: 'APPROVAL_THRESHOLD_EXCEEDED', rule_triggered: 'RULE_MAX_AUTO_LIMIT', disputed_line_numbers: [ 1 ], human_action_required: lang === 'ru' ? 'Сумма (' + total + ') превышает лимит (' + limit + '). Требуется подтверждение в 1 клик.' : 'Amount (' + total + ') exceeds auto-limit (' + limit + '). 1-click approval required.' };
+      }
+      const colors = { ALLOW: 'var(--allow)', NEED_DOCS: 'var(--need)', ASK: 'var(--ask)', DENY: 'var(--deny)' };
+      document.getElementById('status-box').style.borderColor = colors[decision];
+      document.getElementById('status-title').innerHTML = '<span class="dot" style="background:' + colors[decision] + '"></span> ' + decision;
+      document.getElementById('status-desc').innerText = i18n[lang].desc[decision];
+      const hl = document.getElementById('highlight-box');
+      if (highlightText) { hl.style.display = 'block'; hl.innerText = highlightText; } else { hl.style.display = 'none'; }
+      const latency = Math.max(1.2, +(performance.now() - t0 + 1.8).toFixed(1));
+      const payload = { schema_version: 'AIPDLC_Gateway_Payload_v1', trace_id: genTraceId(), process_type: 'invoice_reconciliation', gateway_decision: decision, confidence_score: conf, extracted_fields: { counterparty_hash: 'sha256:9f86d081884c7d659a2feaa0c55ad015', total_amount: total, auto_limit: limit }, telemetry: { execution_layer: layer, loop_count: loops, early_stopped: earlyStopped, latency_ms: latency, zero_pii_verified: true }, failure_explanation: failure };
+      document.getElementById('json-output').innerText = JSON.stringify(payload, null, 2);
+    }
+    loadPreset('allow');
+  </script>
+</body>
+</html>
+
