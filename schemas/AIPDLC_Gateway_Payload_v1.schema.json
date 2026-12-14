@@ -1,0 +1,145 @@
+{
+"$schema": "http://json-schema.org/draft-07/schema#",
+"$id": "https://github.com/logicdeskpro/logic-desk-safety-gateway-spec/blob/main/schemas/AIPDLC_Gateway_Payload_v1.schema.json",
+"title": "AIPDLC_Gateway_Payload_v1",
+"description": "Deterministic Safety Gateway validation contract for LLM-assisted document processing and ERP/1C integration (Zero-PII compliant).",
+"type": "object",
+"required": [
+"schema_version",
+"trace_id",
+"process_type",
+"gateway_decision",
+"confidence_score",
+"extracted_fields",
+"telemetry"
+],
+"properties": {
+"schema_version": {
+"type": "string",
+"const": "AIPDLC_Gateway_Payload_v1"
+},
+"trace_id": {
+"type": "string",
+"pattern": "^TRC-[A-Z0-9]{8,16}$",
+"description": "Anonymized correlation identifier for Zero-PII end-to-end audit logging."
+},
+"process_type": {
+"type": "string",
+"enum": [
+"invoice_reconciliation",
+"waybill_verification",
+"order_intake",
+"contract_compliance",
+"claims_triage"
+]
+},
+"gateway_decision": {
+"type": "string",
+"enum": ["ALLOW", "NEED_DOCS", "ASK", "DENY"],
+"description": "Deterministic 4-state Traffic Light routing decision."
+},
+"confidence_score": {
+"type": "number",
+"minimum": 0.0,
+"maximum": 1.0,
+"description": "Minimum field-level OCR & extraction confidence. Threshold >= 0.98 required for ALLOW."
+},
+"extracted_fields": {
+"type": "object",
+"description": "Structured, PII-sanitized document fields mapped for ERP/1C ingestion.",
+"required": ["document_number", "document_date", "currency", "total_amount", "tax_amount", "line_items"],
+"properties": {
+"document_number": { "type": "string" },
+"document_date": { "type": "string", "format": "date" },
+"counterparty_hash": {
+"type": "string",
+"description": "SHA-256 salted hash of counterparty tax ID (Zero-PII)."
+},
+"currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+"total_amount": { "type": "number" },
+"tax_amount": { "type": "number" },
+"line_items": {
+"type": "array",
+"items": {
+"type": "object",
+"required": ["line_number", "sku_match_method", "quantity", "unit_price", "line_total", "line_confidence"],
+"properties": {
+"line_number": { "type": "integer", "minimum": 1 },
+"erp_sku_code": { "type": ["string", "null"] },
+"sku_match_method": {
+"type": "string",
+"enum": ["EXACT_ID", "BM25_LEXICAL", "SEMANTIC_EMBEDDING", "UNMATCHED"],
+"description": "Two-stage catalog matching method (BM25 lexical first, semantic fallback)."
+},
+"quantity": { "type": "number" },
+"unit_price": { "type": "number" },
+"line_total": { "type": "number" },
+"line_confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+"requires_10s_highlight": { "type": "boolean" }
+}
+}
+}
+}
+},
+"telemetry": {
+"type": "object",
+"required": ["execution_layer", "loop_count", "early_stopped", "latency_ms", "zero_pii_verified"],
+"properties": {
+"execution_layer": {
+"type": "string",
+"enum": ["LAYER_1_RULE_FIRST", "LAYER_2_CODE_QA", "LAYER_3_LLM_CHECKER"]
+},
+"loop_count": {
+"type": "integer",
+"minimum": 0,
+"maximum": 3,
+"description": "Number of Maker <-> Checker verification loops (hard cap = 3)."
+},
+"early_stopped": {
+"type": "boolean",
+"description": "True if verification terminated early on loop 1 upon reaching confidence >= 0.98."
+},
+"latency_ms": { "type": "number", "minimum": 0 },
+"zero_pii_verified": { "type": "boolean", "const": true }
+}
+},
+"failure_explanation": {
+"type": ["object", "null"],
+"description": "Mandatory explainable failure payload whenever gateway_decision is NEED_DOCS, ASK, or DENY.",
+"required": ["code", "rule_triggered", "disputed_line_numbers", "human_action_required"],
+"properties": {
+"code": { "type": "string" },
+"rule_triggered": { "type": "string" },
+"disputed_line_numbers": {
+"type": "array",
+"items": { "type": "integer" }
+},
+"human_action_required": { "type": "string" }
+}
+}
+},
+"allOf": [
+{
+"if": {
+"properties": { "gateway_decision": { "const": "ALLOW" } }
+},
+"then": {
+"properties": {
+"confidence_score": { "minimum": 0.98 },
+"failure_explanation": { "type": "null" }
+}
+}
+},
+{
+"if": {
+"properties": { "gateway_decision": { "enum": ["NEED_DOCS", "ASK", "DENY"] } }
+},
+"then": {
+"required": ["failure_explanation"],
+"properties": {
+"failure_explanation": { "type": "object" }
+}
+}
+}
+]
+}
