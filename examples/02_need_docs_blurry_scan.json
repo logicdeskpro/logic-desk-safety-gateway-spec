@@ -1,0 +1,50 @@
+{
+  "schema_version": "AIPDLC_Gateway_Payload_v1",
+  "trace_id": "TRC-B740192E",
+  "process_type": "waybill_verification",
+  "gateway_decision": "NEED_DOCS",
+  "confidence_score": 0.871,
+  "extracted_fields": {
+    "document_number": "TTN-883910",
+    "document_date": "2026-12-14",
+    "counterparty_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02",
+    "currency": "RUB",
+    "total_amount": 85400.00,
+    "tax_amount": 14233.33,
+    "line_items": [
+      {
+        "line_number": 1,
+        "erp_sku_code": "SKU-5510",
+        "sku_match_method": "EXACT_ID",
+        "quantity": 20,
+        "unit_price": 2500.00,
+        "line_total": 50000.00,
+        "line_confidence": 0.991,
+        "requires_10s_highlight": false
+      },
+      {
+        "line_number": 2,
+        "erp_sku_code": null,
+        "sku_match_method": "UNMATCHED",
+        "quantity": 12,
+        "unit_price": 2950.00,
+        "line_total": 35400.00,
+        "line_confidence": 0.871,
+        "requires_10s_highlight": true
+      }
+    ]
+  },
+  "telemetry": {
+    "execution_layer": "LAYER_3_LLM_CHECKER",
+    "loop_count": 3,
+    "early_stopped": false,
+    "latency_ms": 412.5,
+    "zero_pii_verified": true
+  },
+  "failure_explanation": {
+    "code": "OCR_CONFIDENCE_BELOW_THRESHOLD",
+    "rule_triggered": "RULE_OCR_MIN_098",
+    "disputed_line_numbers":,
+    "human_action_required": "Review highlighted line #2 (10-second verification) or upload a clearer scan of page 1."
+  }
+}
