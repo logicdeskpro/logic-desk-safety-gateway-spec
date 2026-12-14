@@ -1,0 +1,35 @@
+{
+  "schema_version": "AIPDLC_Gateway_Payload_v1",
+  "trace_id": "TRC-A318796D",
+  "process_type": "invoice_reconciliation",
+  "gateway_decision": "ALLOW",
+  "confidence_score": 0.994,
+  "extracted_fields": {
+    "document_number": "INV-2026-4812",
+    "document_date": "2026-12-14",
+    "counterparty_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015",
+    "currency": "BYN",
+    "total_amount": 1440.00,
+    "tax_amount": 240.00,
+    "line_items": [
+      {
+        "line_number": 1,
+        "erp_sku_code": "SKU-10492",
+        "sku_match_method": "BM25_LEXICAL",
+        "quantity": 10,
+        "unit_price": 120.00,
+        "line_total": 1200.00,
+        "line_confidence": 0.994,
+        "requires_10s_highlight": false
+      }
+    ]
+  },
+  "telemetry": {
+    "execution_layer": "LAYER_2_CODE_QA",
+    "loop_count": 1,
+    "early_stopped": true,
+    "latency_ms": 14.2,
+    "zero_pii_verified": true
+  },
+  "failure_explanation": null
+}
