@@ -44,7 +44,7 @@
   "failure_explanation": {
     "code": "OCR_CONFIDENCE_BELOW_THRESHOLD",
     "rule_triggered": "RULE_OCR_MIN_098",
-    "disputed_line_numbers":,
+    disputed_line_numbers": [2],
     "human_action_required": "Review highlighted line #2 (10-second verification) or upload a clearer scan of page 1."
   }
 }
