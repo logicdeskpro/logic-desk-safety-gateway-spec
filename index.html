@@ -102,7 +102,7 @@
       tg: 'https://' + 't.me/logic_desk_team',
       siteRu: 'https://' + 'ai-ops-draft.tilda.ws/',
       siteEn: 'https://' + 'ai-ops-draft.tilda.ws/en',
-      gh: 'https://' + 'https://github.com'
+      gh: ['https://', 'github', '.com/logicdeskpro/logic-desk-safety-gateway-spec'].join(''),
     };
     const urlParams = new URLSearchParams(window.location.search);
     let lang = urlParams.get('lang') === 'en' ? 'en' : 'ru';
