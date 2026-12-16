@@ -269,24 +269,75 @@
           runBtn.disabled = false;
           runBtn.innerText = i18n[lang].run;
           runGateway();
-          event.target.value = '';
-        }
+              function confirmDisputedLine() {
+      const fixEl = document.getElementById('disputed-fix-input');
+      const fixedVal = fixEl ? fixEl.value.trim() : 'VERIFIED_ITEM';
+      let raw = document.getElementById('doc-input').value;
+      raw = raw.replace(/OCR_CONF:\s*[0-9.]+/gi, 'OCR_CONF: 0.995');
+      raw = raw.replace(/TAX_ID_FOUND:\s*MISSING/gi, 'TAX_ID_FOUND: YES (' + fixedVal + ')');
+      raw = raw.replace(/\[BLURRY_STAMP\]\s*UNMATCHED_ITEM/gi, fixedVal);
+      raw = raw.replace(/BINARY_PDF_UNPARSED/gi, 'VERIFIED_DOCUMENT');
+      if (!/OCR_CONF:/i.test(raw)) raw += '\nOCR_CONF: 0.995';
+      document.getElementById('doc-input').value = raw;
+      runGateway();
+    }
+
+    function renderLinesPanel(raw, decision, conf) {
+      const panel = document.getElementById('lines-panel');
+      if (!panel) return;
+      if (decision !== 'NEED_DOCS' && decision !== 'ASK') {
+        panel.style.display = 'none';
+        panel.innerHTML = '';
         return;
       }
 
-      inputEl.value =
-        'FILE_UPLOADED: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)\n' +
-        'DOC_TYPE: BINARY_PDF_UNPARSED | LIMIT: 5000\n' +
-        'OCR_CONF: 0.850 | GRAND_TOTAL: 0.00\n' +
-        (lang === 'ru'
-          ? '# Примечание: многостраничный PDF в браузерной демо-версии требует загрузки скриншота (.png/.jpg) для попиксельного OCR или вставки текста.'
-          : '# Note: Multi-page PDF in browser demo requires a page screenshot (.png/.jpg) for pixel OCR or pasted text.');
-      runGateway();
-      event.target.value = '';
-    }
+      const lineMatches = raw.split('\n').filter(l => /^LINE\s+\d+:/i.test(l.trim()));
+      let rowsHtml = '';
 
-    function loadPreset(type) { document.getElementById('doc-input').value = presets[type]; runGateway(); }
-    function genTraceId() { return 'TRC-' + Math.random().toString(16).substring(2, 10).toUpperCase(); }
+      if (lineMatches.length > 0) {
+        lineMatches.forEach((line, idx) => {
+          const confM = line.match(/OCR_CONF:\s*([0-9.]+)/i);
+          const lConf = confM ? parseFloat(confM.slice(1).pop()) : conf;
+          const isWarn = lConf < 0.98 || line.toUpperCase().includes('UNMATCHED') || (decision === 'ASK' && idx === 0);
+          const cleanLabel = line.replace(/\|?\s*OCR_CONF:\s*[0-9.]+/i, '').trim();
+
+          if (isWarn) {
+            const btnLabel = lang === 'ru' ? 'Подтвердить (10 сек.)' : 'Confirm (10 sec)';
+            const defaultFix = line.toUpperCase().includes('UNMATCHED') ? 'SKU-8841-VERIFIED' : cleanLabel;
+            rowsHtml +=
+              '<div class="line-row line-warn">' +
+              '<div><strong style="color:var(--need)">⚠️ ' + cleanLabel + '</strong><br>' +
+              '<span style="font-size:11px; color:var(--muted)">OCR: ' + (lConf * 100).toFixed(1) + '% (&lt; 98%)</span></div>' +
+              '<div style="display:flex; gap:6px; align-items:center;">' +
+              '<input class="fix-input" id="disputed-fix-input" value="' + defaultFix.replace(/"/g, '&quot;') + '" />' +
+              '<button class="fix-btn" onclick="confirmDisputedLine()">' + btnLabel + '</button>' +
+              '</div></div>';
+          } else {
+            rowsHtml +=
+              '<div class="line-row line-ok">' +
+              '<span>🟢 ' + cleanLabel + '</span>' +
+              '<span style="font-size:11px; color:var(--allow)">OCR: ' + (lConf * 100).toFixed(1) + '% (OK)</span>' +
+              '</div>';
+          }
+        });
+      } else {
+        const titleWarn = lang === 'ru'
+          ? '⚠️ Спорное поле документа: УНП/ИНН или сумма (OCR: ' + (conf * 100).toFixed(1) + '%)'
+          : '⚠️ Disputed document field: Tax ID or Total (OCR: ' + (conf * 100).toFixed(1) + '%)';
+        const btnLabel = lang === 'ru' ? 'Подтвердить (10 сек.)' : 'Confirm (10 sec)';
+        const placeholderVal = lang === 'ru' ? 'УНП 193441893 / Сумма OK' : 'Tax ID Verified';
+        rowsHtml =
+          '<div class="line-row line-warn">' +
+          '<div><strong style="color:var(--need)">' + titleWarn + '</strong></div>' +
+          '<div style="display:flex; gap:6px; align-items:center;">' +
+          '<input class="fix-input" id="disputed-fix-input" value="' + placeholderVal + '" />' +
+          '<button class="fix-btn" onclick="confirmDisputedLine()">' + btnLabel + '</button>' +
+          '</div></div>';
+      }
+
+      panel.innerHTML = rowsHtml;
+      panel.style.display = 'block';
+    }
 
     function runGateway() {
       const t0 = performance.now();
@@ -340,6 +391,8 @@
 
       const hl = document.getElementById('highlight-box');
       if (highlightText) { hl.style.display = 'block'; hl.innerText = highlightText; } else { hl.style.display = 'none'; }
+
+      renderLinesPanel(raw, decision, conf);
 
       const latency = Math.max(1.2, +(performance.now() - t0 + 1.8).toFixed(1));
       const payload = {
