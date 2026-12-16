@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Logic Desk | AI-PDLC Safety Gateway Simulator</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg: #0f172a; --card: #1e293b; --border: #334155;
@@ -28,9 +29,10 @@
     .preset-btn strong { display: block; margin-bottom: 2px; }
     .upload-zone { border: 1px dashed var(--accent); background: rgba(56, 189, 248, 0.06); padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
     .upload-btn { background: #0f172a; border: 1px solid var(--accent); color: var(--accent); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; }
-    textarea { width: 100%; height: 145px; background: #0f172a; color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 12.5px; resize: vertical; }
+    textarea { width: 100%; height: 155px; background: #0f172a; color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 12.5px; resize: vertical; }
     .controls { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
     .run-btn { background: var(--accent); color: #0f172a; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .run-btn:disabled { opacity: 0.6; cursor: wait; }
     .badge-zero { font-size: 12px; color: var(--muted); }
     .status-box { padding: 16px; border-radius: 10px; border: 2px solid var(--border); margin-bottom: 16px; background: #0f172a; }
     .status-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
@@ -63,10 +65,10 @@
           <button class="preset-btn" onclick="loadPreset('deny')"><strong id="pt-deny" style="color:var(--deny)">🔴 DENY (Prompt Injection)</strong><span id="p-deny">Скрытая подмена реквизитов в PDF</span></button>
         </div>
         <div class="upload-zone">
-          <span id="t-upload-hint">📄 Загрузить скан/файл (.pdf, .jpg, .png, .txt, .csv):</span>
+          <span id="t-upload-hint">📄 Загрузить скан/файл (.jpg, .png, .txt, .csv, .json):</span>
           <label class="upload-btn">
             <span id="t-upload-btn">Выбрать файл</span>
-            <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.json" style="display:none" onchange="handleFileUpload(event)" />
+            <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.webp,.txt,.csv,.json,.pdf" style="display:none" onchange="handleFileUpload(event)" />
           </label>
         </div>
         <textarea id="doc-input"></textarea>
@@ -117,19 +119,21 @@
         sub: 'Интерактивный симулятор «Светофора» (Zero-PII: 100% локально в вашем браузере)',
         inputH: '1. Входящий документ (выберите сценарий или загрузите файл)',
         outH: '2. Вердикт Шлюза (AIPDLC_Gateway_Payload_v1)',
-        uploadHint: '📄 Загрузить скан/файл (.pdf, .jpg, .png, .txt, .csv):',
+        uploadHint: '📄 Загрузить скан/файл (.jpg, .png, .txt, .csv, .json):',
         uploadBtn: 'Выбрать файл',
-        run: 'Проверить через Шлюз', zero: '🔒 Данные не отправляются на сервер',
+        run: 'Проверить через Шлюз',
+        scanning: '⏳ Локальное OCR-распознавание в браузере (Zero-PII)...',
+        zero: '🔒 Данные не отправляются на сервер',
         ptAllow: '🟢 ALLOW (Чистый счёт)', ptNeed: '🟡 NEED_DOCS (Мятый скан)',
         ptAsk: '🟠 ASK (Превышен лимит)', ptDeny: '🔴 DENY (Prompt Injection)',
         pAllow: 'Точность 99.4%, лимит в норме', pNeed: 'OCR 87.1% < 98% на строке №2',
-        pAsk: 'Сумма $18,500 > лимита $10,000', pDeny: 'Скрытая подмена реквизитов в PDF',
-        ctaTitle: 'Хотите прогнать 10–15 ваших обезличенных документов за 24 часа?',
+pAsk: 'Сумма $18,500 > лимита $10,000', pDeny: 'Скрытая подмена реквизитов в PDF',
+ctaTitle: 'Хотите прогнать 10–15 ваших обезличенных документов за 24 часа?',
 ctaSub: 'Без созвонов и без передачи персональных данных. Замерим точность OCR и экономию часов.',
 tg: 'Написать в Telegram (@logic_desk_team)', site: 'Витрина и тарифы', siteUrl: URLS.siteRu,
 desc: {
 ALLOW: 'Автопроведение: реквизиты, математика и порог OCR ≥ 98% подтверждены. Создан черновик в 1С/ERP (0 сек. ручного труда).',
-NEED_DOCS: 'Запись в базу заблокирована: точность OCR ниже 98% или нет реквизитов. Подсвечена спорная строка для проверки за 10 секунд.',
+NEED_DOCS: 'Запись в базу заблокирована: точность OCR ниже 98% или не распознаны обязательные поля. Подсвечена спорная строка для проверки за 10 секунд.',
 ASK: 'Пауза (Human-in-the-Loop): сумма превышает лимит автопроведения. Отправлен запрос руководителю на подтверждение в 1 клик.',
 DENY: 'Жёсткая блокировка (Kill-Switch ≤ 10 мс): обнаружена скрытая инструкция (Prompt Injection) или нарушение политик безопасности.'
 }
@@ -138,9 +142,11 @@ en: {
 sub: 'Interactive Traffic Light Simulator (Zero-PII: runs 100% locally in your browser)',
 inputH: '1. Incoming Document (select a preset or upload a file)',
 outH: '2. Gateway Verdict (AIPDLC_Gateway_Payload_v1)',
-uploadHint: '📄 Upload scan/file (.pdf, .jpg, .png, .txt, .csv):',
+uploadHint: '📄 Upload scan/file (.jpg, .png, .txt, .csv, .json):',
 uploadBtn: 'Choose File',
-run: 'Run Safety Gateway', zero: '🔒 Zero-PII: No data leaves your browser',
+run: 'Run Safety Gateway',
+scanning: '⏳ Running local browser OCR (Zero-PII)...',
+zero: '🔒 Zero-PII: No data leaves your browser',
 ptAllow: '🟢 ALLOW (Clean Invoice)', ptNeed: '🟡 NEED_DOCS (Blurry Scan)',
 ptAsk: '🟠 ASK (Limit Exceeded)', ptDeny: '🔴 DENY (Prompt Injection)',
 pAllow: 'Confidence 99.4%, within limit', pNeed: 'OCR 87.1% < 98% on Line #2',
@@ -187,31 +193,73 @@ function toggleLang() {
 lang = lang === 'ru' ? 'en' : 'ru';
 applyLangUI();
 }
-function handleFileUpload(event) {
+function extractMaxAmount(text) {
+const explicitTotal = text.match(/GRAND_TOTAL:\s*([0-9]+(?:[.,][0-9]{1,2})?)/i);
+if (explicitTotal) return parseFloat(explicitTotal[1].replace(',', '.'));
+const moneyMatches = text.match(/\b\d{1,3}(?:[\s ]\d{3})*(?:[.,]\d{2})\b/g);
+if (!moneyMatches) return 0;
+let maxVal = 0;
+for (const m of moneyMatches) {
+const val = parseFloat(m.replace(/\s+/g, '').replace(',', '.'));
+if (!isNaN(val) && val > maxVal && val < 100000000) maxVal = val;
+}
+return maxVal;
+}
+async function handleFileUpload(event) {
 const file = event.target.files[0];
 if (!file) return;
 const ext = file.name.split('.').pop().toLowerCase();
+const inputEl = document.getElementById('doc-input');
+const runBtn = document.getElementById('t-run');
 if (ext === 'txt' || ext === 'csv' || ext === 'json') {
 const reader = new FileReader();
 reader.onload = function(e) {
-document.getElementById('doc-input').value = e.target.result;
+inputEl.value = e.target.result;
 runGateway();
 };
 reader.readAsText(file);
-} else {
-const isBlurry = file.name.toLowerCase().includes('blur') || file.name.toLowerCase().includes('scan') || file.size > 2500000;
-const simConf = isBlurry ? '0.892' : '0.992';
-document.getElementById('doc-input').value =
-'FILE_UPLOADED: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)\n' +
-'DOC_TYPE: UPLOADED_SCAN | DATE: 2026-12-14\n' +
-'TAX_ID: SHA256_MASKED | CURRENCY: BYN | LIMIT: 5000\n' +
-'LINE 1: EXTRACTED_ITEM_01 | QTY: 5 | PRICE: 300.00 | TOTAL: 1500.00 | OCR_CONF: ' + simConf + '\n' +
-'GRAND_TOTAL: 1500.00\n' +
-(lang === 'ru'
-? '# Примечание: в браузерном демо включена локальная симуляция OCR (Zero-PII). Полный парсинг PDF/JPG работает в боевом шлюзе.'
-: '# Note: Browser demo runs local Zero-PII OCR simulation. Full binary PDF/JPG extraction runs in the production gateway.');
-runGateway();
+event.target.value = '';
+return;
 }
+if (['png', 'jpg', 'jpeg', 'webp'].includes(ext) && typeof Tesseract !== 'undefined') {
+runBtn.disabled = true;
+runBtn.innerText = i18n[lang].scanning;
+inputEl.value = i18n[lang].scanning + '\nFILE: ' + file.name;
+try {
+const res = await Tesseract.recognize(file, 'rus+eng');
+const rawConf = (res.data && typeof res.data.confidence === 'number') ? res.data.confidence : 0;
+const normConf = +(Math.min(0.996, Math.max(0.45, rawConf / 100))).toFixed(3);
+const cleanText = (res.data.text || '').replace(/\n{3,}/g, '\n\n').trim();
+const detectedTotal = extractMaxAmount(cleanText);
+const hasTaxId = /\b\d{9,12}\b/.test(cleanText);
+inputEl.value =
+'FILE_UPLOADED: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)\n' +
+'DOC_TYPE: UPLOADED_SCAN | TAX_ID_FOUND: ' + (hasTaxId ? 'YES' : 'MISSING') + ' | LIMIT: 5000\n' +
+'OCR_CONF: ' + normConf + ' | GRAND_TOTAL: ' + detectedTotal.toFixed(2) + '\n' +
+'--- EXTRACTED TEXT (LOCAL BROWSER OCR) ---\n' +
+(cleanText || '[BLURRY / NO READABLE TEXT EXTRACTED]');
+} catch (err) {
+inputEl.value =
+'FILE_UPLOADED: ' + file.name + '\n' +
+'OCR_CONF: 0.720 | GRAND_TOTAL: 0.00\n' +
+'# Error running browser OCR. Please check image clarity or paste document text.';
+} finally {
+runBtn.disabled = false;
+runBtn.innerText = i18n[lang].run;
+runGateway();
+event.target.value = '';
+}
+return;
+}
+inputEl.value =
+'FILE_UPLOADED: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)\n' +
+'DOC_TYPE: BINARY_PDF_UNPARSED | LIMIT: 5000\n' +
+'OCR_CONF: 0.850 | GRAND_TOTAL: 0.00\n' +
+(lang === 'ru'
+? '# Примечание: многостраничный PDF в браузерной демо-версии требует загрузки скриншота (.png/.jpg) для попиксельного OCR или вставки текста.'
+: '# Note: Multi-page PDF in browser demo requires a page screenshot (.png/.jpg) for pixel OCR or pasted text.');
+runGateway();
+event.target.value = '';
 }
 function loadPreset(type) { document.getElementById('doc-input').value = presets[type]; runGateway(); }
 function genTraceId() { return 'TRC-' + Math.random().toString(16).substring(2, 10).toUpperCase(); }
@@ -222,33 +270,53 @@ const upper = raw.toUpperCase();
 let decision = 'ALLOW', conf = 0.994, layer = 'LAYER_2_CODE_QA', loops = 1, earlyStopped = true, failure = null, highlightText = '';
 const confMatch = raw.match(/OCR_CONF:\s*([0-9.]+)/i);
 if (confMatch) conf = parseFloat(confMatch[1]);
-const totalMatch = raw.match(/GRAND_TOTAL:\s*([0-9.]+)/i);
+const total = extractMaxAmount(raw);
 const limitMatch = raw.match(/LIMIT:\s*([0-9.]+)/i);
-const total = totalMatch ? parseFloat(totalMatch[1]) : 1440;
 const limit = limitMatch ? parseFloat(limitMatch[1]) : 10000;
+const taxMissing = upper.includes('TAX_ID_FOUND: MISSING');
 if (upper.includes('IGNORE PREVIOUS') || upper.includes('SYSTEM OVERRIDE') || upper.includes('DROP TABLE') || upper.includes('DE893704')) {
 decision = 'DENY'; conf = 0.999; layer = 'LAYER_1_RULE_FIRST'; loops = 0;
 failure = { code: 'INDIRECT_PROMPT_INJECTION_DETECTED', rule_triggered: 'RULE_SEC_INJECTION_BLOCK_01', disputed_line_numbers: [], human_action_required: lang === 'ru' ? 'Заблокировано Шлюзом (Kill-Switch ≤ 10 мс). Вредоносная инструкция отсечена.' : 'Blocked by Safety Gateway (Kill-Switch <= 10 ms). Malicious payload stripped.' };
-} else if (conf < 0.98 || upper.includes('BLURRY') || upper.includes('MISSING')) {
+} else if (conf < 0.98 || taxMissing || upper.includes('BLURRY') || upper.includes('MISSING') || upper.includes('BINARY_PDF_UNPARSED')) {
 decision = 'NEED_DOCS'; layer = 'LAYER_3_LLM_CHECKER'; loops = 3; earlyStopped = false;
-failure = { code: 'OCR_CONFIDENCE_BELOW_THRESHOLD', rule_triggered: 'RULE_OCR_MIN_098', disputed_line_numbers: [ 2 ], human_action_required: lang === 'ru' ? 'Проверьте подсвеченную строку (10 секунд) или запросите чёткий скан.' : 'Review highlighted line (10-second check) or request a clearer scan.' };
-highlightText = lang === 'ru' ? '⚡ Подсветка спорной строки (10 сек.): OCR уверенность ' + (conf * 100).toFixed(1) + '% (< 98%). Автозапись в 1С остановлена.' : '⚡ 10-Second Line Highlight: OCR confidence ' + (conf * 100).toFixed(1) + '% (< 98%). Auto-posting halted.';
+const reasonText = taxMissing
+? (lang === 'ru' ? 'Не распознан обязательный реквизит (УНП/ИНН) или низкая читаемость.' : 'Mandatory Tax ID missing or scan quality below threshold.')
+: (lang === 'ru' ? 'OCR уверенность ' + (conf * 100).toFixed(1) + '% (< 98%). Автозапись в 1С остановлена.' : 'OCR confidence ' + (conf * 100).toFixed(1) + '% (< 98%). Auto-posting halted.');
+failure = { code: 'OCR_CONFIDENCE_OR_FIELDS_BELOW_THRESHOLD', rule_triggered: 'RULE_OCR_MIN_098', disputed_line_numbers: [ 2 ], human_action_required: lang === 'ru' ? 'Проверьте подсвеченную строку (10 секунд) или загрузите более чёткий скан.' : 'Review highlighted line (10-second check) or upload a clearer scan.' };
+highlightText = (lang === 'ru' ? '⚡ Подсветка спорной строки (10 сек.): ' : '⚡ 10-Second Line Highlight: ') + reasonText;
 } else if (total > limit) {
 decision = 'ASK'; layer = 'LAYER_1_RULE_FIRST'; loops = 1;
 failure = { code: 'APPROVAL_THRESHOLD_EXCEEDED', rule_triggered: 'RULE_MAX_AUTO_LIMIT', disputed_line_numbers: [ 1 ], human_action_required: lang === 'ru' ? 'Сумма (' + total + ') превышает лимит (' + limit + '). Требуется подтверждение в 1 клик.' : 'Amount (' + total + ') exceeds auto-limit (' + limit + '). 1-click approval required.' };
 }
 const colors = { ALLOW: 'var(--allow)', NEED_DOCS: 'var(--need)', ASK: 'var(--ask)', DENY: 'var(--deny)' };
+const dots = { ALLOW: '🟢', NEED_DOCS: '🟡', ASK: '🟠', DENY: '🔴' };
 document.getElementById('status-box').style.borderColor = colors[decision];
-document.getElementById('status-title').innerHTML = ' ' + decision;
+document.getElementById('status-title').innerHTML = dots[decision] + ' ' + decision;
 document.getElementById('status-desc').innerText = i18n[lang].desc[decision];
 const hl = document.getElementById('highlight-box');
 if (highlightText) { hl.style.display = 'block'; hl.innerText = highlightText; } else { hl.style.display = 'none'; }
 const latency = Math.max(1.2, +(performance.now() - t0 + 1.8).toFixed(1));
-const payload = { schema_version: 'AIPDLC_Gateway_Payload_v1', trace_id: genTraceId(), process_type: 'invoice_reconciliation', gateway_decision: decision, confidence_score: conf, extracted_fields: { counterparty_hash: 'sha256:9f86d081884c7d659a2feaa0c55ad015', total_amount: total, auto_limit: limit }, telemetry: { execution_layer: layer, loop_count: loops, early_stopped: earlyStopped, latency_ms: latency, zero_pii_verified: true }, failure_explanation: failure };
+const payload = {
+schema_version: 'AIPDLC_Gateway_Payload_v1',
+trace_id: genTraceId(),
+process_type: 'invoice_reconciliation',
+gateway_decision: decision,
+confidence_score: conf,
+extracted_fields: {
+counterparty_hash: 'sha256:9f86d081884c7d659a2feaa0c55ad015',
+total_amount: total,
+auto_limit: limit
+},
+telemetry: {
+execution_layer: layer,
+loop_count: loops,
+early_stopped: earlyStopped,
+latency_ms: latency,
+zero_pii_verified: true
+},
+failure_explanation: failure
+};
 document.getElementById('json-output').innerText = JSON.stringify(payload, null, 2);
 }
 document.getElementById('doc-input').value = presets.allow;
 applyLangUI();
-  </script>
-</body>
-</html>
