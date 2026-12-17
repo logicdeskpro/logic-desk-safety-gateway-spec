@@ -42,9 +42,11 @@ To guarantee deterministic reliability and low latency on local or hybrid infras
 • 10-Day Shadow Mode: Production rollouts begin in read-only draft calibration mode alongside existing staff workflows before enabling automated ledger posting.
 • Kill-Switch (<= 10 ms): Instant circuit breaker isolating the AI gateway from ERP APIs upon anomaly detection.
 
-5. Repository Structure
+## 5. Repository Structure
 
+```text
 logic-desk-safety-gateway-spec/
+├── SKILL.md                                      # AI Agent Skill definition (Cursor, Claude Code, Windsurf, Codex)
 ├── index.html                                    # Interactive Traffic Light Simulator (GitHub Pages)
 ├── schemas/
 │   └── AIPDLC_Gateway_Payload_v1.schema.json     # Strict JSON Schema contract
@@ -55,12 +57,14 @@ logic-desk-safety-gateway-spec/
 │   └── 04_deny_prompt_injection.json             # Red: Kill-Switch <= 10 ms block
 ├── LICENSE                                       # Apache 2.0
 └── README.md
+```
 
-6. Deployment & Contact
+## 6. Deployment & Contact
 
-- Live Interactive Simulator (Zero-PII): https://logicdeskpro.github.io/logic-desk-safety-gateway-spec/
-- Live Overview & Pilot Architecture: https://ai-ops-draft.tilda.ws/ (RU) | https://ai-ops-draft.tilda.ws/en (EN)
+- **AI Agent Skill (`SKILL.md`):** Drop `SKILL.md` (along with `schemas/` and `examples/`) into your project root so Cursor, Windsurf, Cline, or Claude Code automatically enforce the 4-state Safety Gateway contract.
+- **Live Interactive Simulator (Zero-PII):** https://logicdeskpro.github.io/logic-desk-safety-gateway-spec/
+- **Live Overview & Pilot Architecture:** https://ai-ops-draft.tilda.ws (RU) | https://ai-ops-draft.tilda.ws/en (EN)
+- **Async Benchmark Test:** Validate accuracy on 10–15 anonymized documents within 24 hours via Telegram: `@logic_desk_team`
 
-- Async Benchmark Test: Validate accuracy on 10–15 anonymized documents within 24 hours via Telegram: @logic_desk_team
 
 
