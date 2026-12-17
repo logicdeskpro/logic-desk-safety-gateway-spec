@@ -4,7 +4,7 @@ description: Deterministic Safety Gateway & Zero-PII validation protocol for AI 
 version: 1.1.0
 license: Apache-2.0
 author: Logic Desk
-repository: https://github.com
+repository: https://github.com/logicdeskpro/logic-desk-safety-gateway-spec
 ---
 
 # Logic Desk Safety Gateway — AI Agent Skill (`SKILL.md`)
@@ -92,5 +92,5 @@ When generating code, schemas, or agent workflows for document automation, you *
 ---
 
 ## Integration & Open Core Boundaries
-- **Open Standard (Apache 2.0):** JSON schemas, telemetry specifications, and `SKILL.md` agent rules in `https://github.com`.
-- **Closed Commercial Runtime:** Local OCR/visual highlighting engine, deterministic arithmetic gates, cross-document judge panel, and ERP/1C adapters (`https://tilda.ws`).
+- **Open Standard (Apache 2.0):** JSON schemas, telemetry specifications, and `SKILL.md` agent rules in `https://github.com/logicdeskpro/logic-desk-safety-gateway-spec.
+- **Closed Commercial Runtime:** Local OCR/visual highlighting engine, deterministic arithmetic gates, cross-document judge panel, and ERP/1C adapters (`https://ai-ops-draft.tilda.ws/`).
