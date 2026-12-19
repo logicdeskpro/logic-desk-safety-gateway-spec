@@ -1,0 +1,8 @@
+# Logic Desk � Engineering & Vibe-Coding Rules
+
+1. **No Manual Copy-Paste Patching:** Never paste large HTML/JS/Python blocks manually from chat. Apply all edits via atomic local scripts in VS Code.
+2. **Mandatory Syntax Gate (Definition of Done):**
+   - For `index.html` / JS: Validate inline `<script>` via Node.js `vm.Script` before any release.
+   - For Python: Run `python -m py_compile` before execution or release.
+3. **Live Smoke Test:** Open `index.html` locally in browser and verify Console (F12) has zero errors + test Traffic Light states before uploading to GitHub.
+4. **Zero-PII & Scope Discipline:** Keep browser simulator lightweight (demo OCR); do not over-engineer browser OCR when local Python core handles >=98% accuracy.

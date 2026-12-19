@@ -269,7 +269,11 @@
           runBtn.disabled = false;
           runBtn.innerText = i18n[lang].run;
           runGateway();
-              function confirmDisputedLine() {
+      }
+    }
+    }
+
+    function confirmDisputedLine() {
       const fixEl = document.getElementById('disputed-fix-input');
       const fixedVal = fixEl ? fixEl.value.trim() : 'VERIFIED_ITEM';
       let raw = document.getElementById('doc-input').value;
