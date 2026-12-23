@@ -59,7 +59,13 @@ logic-desk-safety-gateway-spec/
 └── README.md
 ```
 
-## 6. Deployment & Contact
+## 6. Production Audit Pack (Agensi.io — $24)
+
+Need ready-to-use deterministic discrepancy matrices (VAT/tax rate checks, composite SHA-256 duplicate rules, sequence gap validators, and pre-tuned client_profile.yaml templates for 1C, QuickBooks, and Xero)?
+• Get the full pack: Logic Desk Reverse Shadow Audit Pack v1.0 ($24) on Agensi.io
+https://www.agensi.io/skills/logic-desk-reverse-shadow-audit-pack?utm_source=github&utm_medium=readme&utm_campaign=audit_pack
+
+## 7. Deployment & Contact
 
 - **AI Agent Skill (`SKILL.md`):** Drop `SKILL.md` (along with `schemas/` and `examples/`) into your project root so Cursor, Windsurf, Cline, or Claude Code automatically enforce the 4-state Safety Gateway contract.
 - **Live Interactive Simulator (Zero-PII):** https://logicdeskpro.github.io/logic-desk-safety-gateway-spec/
