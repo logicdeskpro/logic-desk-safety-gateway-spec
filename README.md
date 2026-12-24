@@ -5,7 +5,7 @@ Logic Desk Safety Gateway Specification (AI-PDLC Open Core Standard)
 Logic Desk Safety Gateway is a deterministic verification and security middleware architecture designed to sit between Large Language Models (LLMs / OCR pipelines) and mission-critical enterprise accounting or ERP systems (1C, SAP, QuickBooks, Xero, Bitrix24).
 This repository provides the Open Core public specification: the machine-readable JSON Schema contract (AIPDLC_Gateway_Payload_v1), architectural guardrails, and anonymized payload examples (Zero-PII). (The proprietary runtime engine, deterministic rule compiler, and custom OCR adapters remain closed-source).
 
-1. Why LLMs Cannot Write Directly to Accounting & ERP Systems
+## 1. Why LLMs Cannot Write Directly to Accounting & ERP Systems
 
 Deploying raw LLMs or autonomous agents directly onto primary financial documents (invoices, waybills, acts, customs declarations) introduces four fatal production risks:
 1. Silent Hallucinations: Misread digits, swapped tax rates, or fabricated SKUs written directly into ledger drafts.
@@ -13,7 +13,7 @@ Deploying raw LLMs or autonomous agents directly onto primary financial document
 3. Unbounded Verification Loops: Naive Maker ↔ Checker agent loops burning tokens and latency without converging.
 4. PII & Regulatory Leakage: Sensitive personal or corporate data (GDPR, 152-FZ, Belarus Law No. 99-Z) sent to external cloud APIs.
 
-2. The 4-State Deterministic Traffic Light (gateway_decision)
+## 2. The 4-State Deterministic Traffic Light (gateway_decision)
 
 Every document processed by the pipeline must pass deterministic validation before any ERP/1C write action is permitted. The Gateway enforces four strict, mutually exclusive routing states:
 
@@ -28,7 +28,7 @@ DENY
 	Prompt injection detected, forbidden operation, tampered document hash, or compliance violation (Zero-PII / sanctions).	Hard block (Kill-Switch <= 10 ms), security alert logged via trace_id, zero ERP interaction.	Blocked automatically
 
 
-3. Four Core Engineering Principles
+## 3. Four Core Engineering Principles
 
 To guarantee deterministic reliability and low latency on local or hybrid infrastructure, the specification enforces four architectural rules:
 1. Rule-First (Deterministic-First Filtering): Never invoke an LLM where deterministic code succeeds. Regex masks, tax/VAT arithmetic cross-checks, date logic, and hard limits execute at Layer 1 (0% LLM) before any neural inference.
@@ -36,7 +36,7 @@ To guarantee deterministic reliability and low latency on local or hybrid infras
 3. Early Stopping in Verification Loops (loop_count <= 3): Multi-agent Maker ↔ Checker validation enforces a hard cap of 3 iterations and terminates immediately on iteration 1 (Early Stopping) once confidence_score >= 0.98 and deterministic math checks pass.
 4. Explainable Failures (failure_explanation): Any non-ALLOW decision (NEED_DOCS, ASK, DENY) must emit a structured, machine-readable reason code, triggered rule ID, and explicit human remediation step—never a silent failure.
 
-4. Zero-PII & Hardware Kill-Switch Guarantees
+## 4. Zero-PII & Hardware Kill-Switch Guarantees
 
 • Zero-PII Telemetry: All audit logs (Gateway_Telemetry_Log_v1) strip personal names, passport numbers, bank accounts, and raw document payloads, retaining only anonymized cryptographic hashes and trace_id correlation keys.
 • 10-Day Shadow Mode: Production rollouts begin in read-only draft calibration mode alongside existing staff workflows before enabling automated ledger posting.
@@ -64,6 +64,8 @@ logic-desk-safety-gateway-spec/
 Need ready-to-use deterministic discrepancy matrices (VAT/tax rate checks, composite SHA-256 duplicate rules, sequence gap validators, and pre-tuned client_profile.yaml templates for 1C, QuickBooks, and Xero)?
 • Get the full pack: Logic Desk Reverse Shadow Audit Pack v1.0 ($24) on Agensi.io
 https://www.agensi.io/skills/logic-desk-reverse-shadow-audit-pack?utm_source=github&utm_medium=readme&utm_campaign=audit_pack
+• Get the Email & Inbox Triage Guardrail Pack ($24) on Agensi.io: https://www.agensi.io/skills/logic-desk-enterprise-email-ticket-triage-guardrail-pack?utm_source=github&utm_medium=readme&utm_campaign=email_triage_pack) 
+
 
 ## 7. Deployment & Contact
 
